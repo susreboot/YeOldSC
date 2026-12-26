@@ -98,3 +98,27 @@ a{color:var(--madder)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .link{padding:0;border:0;background:none;color:var(--madder);font-style:inherit;text-decoration:underline;cursor:pointer}
+#tabs{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(4,auto);background:var(--indigo)}
+#tabs button{min-height:46px;padding:4px 2px;border:0;background:none;color:#e0cfa3;font:clamp(18px,1.45vw,21px)/1 Pirata,serif;cursor:pointer}
+#tabs button:not([aria-current=page]):hover{color:#fff}
+#tabs [aria-current=page]{background:var(--paper);color:var(--madder)}
+#tabs button:focus-visible{outline-color:#e3b64c;outline-offset:-3px}
+.c.g0{fill:#e9dfc4}.c.g3{fill:#d9c98a}.c.g2{fill:#a9ad5c}.c.g1{fill:#6f8440}
+.c[class*=" g"]:hover{fill:#f8ecc6}
+.m.oddity .ico{stroke:#8a4b08}.m.harvest .ico{stroke:#4f6312}
+.swatches{line-height:1.9}
+.swatches i{display:inline-block;width:20px;height:16px;margin:0 3px 0 0;border:1px solid #5a4029;vertical-align:-2px}
+.swatches span{white-space:nowrap;margin-right:8px}
+.s0{background:#e9dfc4}.s3{background:#d9c98a}.s2{background:#a9ad5c}.s1{background:#6f8440}
+.rank{margin:0;padding-left:34px;font-family:FellSC,serif}
+.rank li{padding-left:2px}
+.rank li button{min-height:38px;padding:2px 0;border:0;background:none;font:21px/1.2 Pirata,serif;cursor:pointer;text-align:left}
+.rank li button:hover{color:var(--madder)}
+.rank li span{float:right;padding-top:7px;font:17px/1.4 Fell,serif;color:var(--soft)}
+.chron button{display:block;width:100%;padding:10px 12px;margin:0 -12px;border:0;border-left:3px solid var(--line);background:none;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.chron button:disabled{cursor:default}
+.chron button:not(:disabled):hover{background:#f7ecce}
+.chron button[aria-pressed=true]{background:#f7ecce;border-left-color:var(--madder)}
+.chron b{display:block;font:400 19px/1.2 FellSC,serif;color:var(--madder)}
+.chron strong{display:block;font:400 24px/1.15 Pirata,serif}
+.chron span{display:block;margin-top:3px}

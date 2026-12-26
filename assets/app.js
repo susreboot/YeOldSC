@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const M = window.YE_MAP, LORE = window.YE_COUNTIES, PL = window.YE_PLACES;
+const M = window.YE_MAP, LORE = window.YE_COUNTIES, PL = window.YE_PLACES, MORE = window.YE_MORE, FARMS = window.YE_FARMS;
 const $ = s => document.querySelector(s);
 const svg = $('#map'), wrap = $('#mapwrap'), tale = $('#tale'), panel = $('#panel'), tip = $('#tip');
 const R = 180 / Math.PI, merc = a => R * Math.log(Math.tan(Math.PI / 4 + a / R / 2));
@@ -13,13 +13,19 @@ const KINDS = {
   battle: ['Battles & forts', 'A field of battle', '<path d="M5 5l12 12M19 5L7 17M4.500 15l4.500 4.500M19.500 15L15 19.500"/>'],
   wonder: ['Wonders of nature & art', 'A wonder', '<path d="M3 18l6-10 3.500 5.500L15 10l6 8zM7 11.500l2 1.500 1.500-1.500"/>'],
   heritage: ['Peoples & heritage', 'A place of remembrance', '<path d="M12 7C9.500 5 7 5 4 5.500V17c3-.5 5.500-.5 8 1.500 2.500-2 5-2 8-1.500V5.500C17 5 14.500 5 12 7zm0 0v11.500"/>'],
-  legend: ['Legends & sea-rovers', 'A legend', '<path d="M6.500 19V10a5.500 5.500 0 0 1 11 0v9l-2.750-2L12 19l-2.750-2zM10 10v1M14 10v1"/>']
+  legend: ['Myths & legends', 'A myth or legend', '<path d="M6.500 19V10a5.500 5.500 0 0 1 11 0v9l-2.750-2L12 19l-2.750-2zM10 10v1M14 10v1"/>'],
+  oddity: ['Oddities', 'An oddity', '<path d="M2.500 12Q12 3 21.500 12 12 21 2.500 12z"/><circle cx="12" cy="12" r="3"/>'],
+  harvest: ['Fields, mills & mines', 'A place of harvest or labour', '<path d="M12 21V6M12 9Q7 9 7 4q5 0 5 5zM12 9q5 0 5-5-5 0-5 5zM12 15q-5 0-5-5 5 0 5 5zM12 15q5 0 5-5-5 0-5 5z"/>']
 };
 const icon = k => `<circle class="disc" r="12"/><g class="ico" transform="translate(-8.6 -8.6) scale(.72)">${KINDS[k][2]}</g>`;
 const places = PL.map(([id, name, kind, lon, lat, rank, text]) => ({ id, name, kind, rank, text, at: proj(lon, lat) }));
-const counties = M.counties.map(c => ({ ...c, id: slug(c.name) + '-county', seat: LORE[c.name][0], year: LORE[c.name][1], text: LORE[c.name][2] }));
+const counties = M.counties.map(c => ({ ...c, id: slug(c.name) + '-county', seat: LORE[c.name][0], year: LORE[c.name][1], text: LORE[c.name][2], more: MORE[c.name], farm: FARMS[c.name] }));
+const crops = window.YE_CROPS.map(([id, name, text, by, at]) => ({ id: 'crop-' + id, name, text, by, at }));
+const chron = window.YE_CHRONICLE;
 const shown = new Set(Object.keys(KINDS));
-let sel = null;
+let sel = null, view = 'chart', crop = null, era = -1;
+const ONLY = { harvests: ['harvest'], oddities: ['oddity', 'legend'] };
+const seen = k => ONLY[view] ? ONLY[view].includes(k) : shown.has(k);
 
 /* ---------- drawing ---------- */
 const palmetto = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-1 0q2-7 0-13M1.500 0q2-7 0-13"/><path d="M0-13q-5-5-9 0 5-1.500 9 0-7 0-7 6 2-5 7-6 5 1 7 6 0-6-7-6 4-1.500 9 0-4-5-9 0-1-5-5-7 1 4 5 7 1-4 5-7-4 1-5 7" fill="#7f8f5c"/></g>`;
@@ -71,7 +77,7 @@ document.querySelectorAll('.m').forEach((el, i) => places[i].mark = el);
 document.querySelectorAll('.c').forEach((el, i) => counties[i].path = el);
 for (const p of places) {
   const pt = svg.createSVGPoint(); [pt.x, pt.y] = p.at;
-  p.county = counties.find(c => c.path.isPointInFill(pt)) || (['sumterfort', 'moultrie', 'romain'].includes(p.id) ? counties.find(c => c.name === 'Charleston') : p.id === 'hunting' ? counties.find(c => c.name === 'Beaufort') : null);
+  p.county = counties.find(c => c.path.isPointInFill(pt)) || (['sumterfort', 'moultrie', 'romain', 'emanuel', 'lavinia'].includes(p.id) ? counties.find(c => c.name === 'Charleston') : p.id === 'hunting' ? counties.find(c => c.name === 'Beaufort') : null);
 }
 
 /* ---------- the view: screen = world * k + (x, y) ---------- */
@@ -104,9 +110,9 @@ function paint() {
   // markers first, then their names, then the counties' names in what room is left
   const live = [];
   for (const p of places) {
-    const on = sel === p, need = [0, 0, 1.75, 3][p.rank], vis = on || (shown.has(p.kind) && tier >= need * .8 * (p.rank > 1 ? 1 : 0));
+    const on = sel === p, need = [0, 0, 1.75, 3][p.rank], focus = ONLY[view], vis = on || (seen(p.kind) && (tier >= need * .8 * (p.rank > 1 ? 1 : 0) || (focus && tier >= need * .18)));
     const [sx, sy] = [p.at[0] * k + x, p.at[1] * k + y];
-    p.vis = vis && !(small && z < 1.3 && !on && p.rank === 1 && p.kind === 'town' && !['charleston', 'columbia', 'greenville', 'myrtle'].includes(p.id));
+    p.vis = vis && !(small && z < 1.3 && !on && !focus && p.rank === 1 && p.kind === 'town' && !['charleston', 'columbia', 'greenville', 'myrtle'].includes(p.id));
     p.mark.style.display = p.vis ? '' : 'none'; p.label.style.display = 'none';
     if (!p.vis) continue;
     const s = ms * (on ? 1.25 : 1);
@@ -116,11 +122,11 @@ function paint() {
   live.sort((a, b) => (b === sel) - (a === sel) || a.rank - b.rank);
   const fs = small ? 14 : 16;
   for (const p of live) {
-    if (small && z < 1.3 && p !== sel && p.kind !== 'town') continue;
-    const sx = p.at[0] * k + x, sy = p.at[1] * k + y, w = p.len * fs, r = 15 * ms;
+    if (small && z < 1.3 && p !== sel && p.kind !== 'town' && !ONLY[view]) continue;
+    const sx = p.at[0] * k + x, sy = p.at[1] * k + y, w = p.len * fs, r = (p === sel ? 20 : 15) * ms;
     for (const [dx, dy] of [[r, 5], [-r - w, 5], [-w / 2, r + 12], [-w / 2, -r - 2]]) {
       const b = [sx + dx - 2, sy + dy - fs * .75, sx + dx + w + 2, sy + dy + 4];
-      if (hits(b)) continue;
+      if (hits(b) || (sx > 0 && sx < W && (b[0] < 0 || b[2] > W))) continue;
       taken.push(b); p.label.style.display = '';
       p.label.setAttribute('font-size', fs / k); p.label.style.strokeWidth = 3.5 / k + 'px';
       p.label.setAttribute('x', p.at[0] + dx / k); p.label.setAttribute('y', p.at[1] + dy / k); break;
@@ -179,44 +185,96 @@ $('#zfit').onclick = () => glide(fit(box));
 /* ---------- the tale ---------- */
 const btn = o => `<li><button type="button" data-go="${o.id}">${o.name}</button></li>`;
 const key = k => `<svg viewBox="-13 -13 26 26" class="m ${k}" aria-hidden="true">${icon(k)}</svg>`;
-const byId = id => counties.find(c => c.id === id) || places.find(p => p.id === id);
-function home() {
-  tale.innerHTML = `<h2>Good morrow, traveller</h2>
+const byId = id => counties.find(c => c.id === id) || places.find(p => p.id === id) || crops.find(c => c.id === id);
+const TABS = { chart: 'The Chart', chronicle: 'Chronicle', harvests: 'Harvests', oddities: 'Oddities' };
+const tabs = () => document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.view === view ? 'page' : 'false'));
+const luck = t => `<button class="act" type="button" data-luck>${t}</button>`;
+const lists = ks => ks.map(k => `<h3>${KINDS[k][0]}</h3><ul class="list">${places.filter(p => p.kind === k).sort((a, b) => a.name.localeCompare(b.name)).map(btn).join('')}</ul>`).join('');
+const PAGES = {
+  chart: () => `<h2>Good morrow, traveller</h2>
 <p class="tale">Here is a true chart of South Carolina, with her forty and six counties, her rivers, her battlefields and her monsters. Press upon any county or token to hear its tale. Draw nearer, and more shall be revealed.</p>
-<button class="act" type="button" data-luck>Let Fortune choose</button>
+${luck('Let Fortune choose')}
 <h3>Tokens upon the map</h3><ul class="keys">${Object.entries(KINDS).map(([k, d]) => `<li><button type="button" data-kind="${k}" aria-pressed="${shown.has(k)}">${key(k)}<span>${d[0]}</span></button></li>`).join('')}</ul>
 <p class="note">Press a token to hide it or to bring it back.</p>
-<h3>The counties</h3><ul class="list">${counties.map(btn).join('')}</ul>
-${Object.entries(KINDS).map(([k, d]) => `<h3>${d[0]}</h3><ul class="list">${places.filter(p => p.kind === k).map(btn).join('')}</ul>`).join('')}
-<h3>Of this chart</h3><p class="note">The \u201cY\u201d in \u201cYe\u201d is a printer\u2019s stand-in for the old letter thorn (\u00fe), so \u201cYe\u201d is rightly said \u201cthe\u201d. Bounds are those of the present counties. Several were districts first and counties later, so historians give differing years for their founding. Boundaries come from the U.S. Census Bureau; rivers and lakes from Natural Earth.</p>`;
-}
-function tell(o) {
-  const nav = `<div class="nav"><button type="button" data-home>&larr; The whole chart</button>`;
-  if (o.seat) {
-    const i = counties.indexOf(o), next = counties[(i + 1) % counties.length], inside = places.filter(p => p.county === o);
-    tale.innerHTML = `${nav}<button type="button" data-go="${next.id}">${next.name} &rarr;</button></div><h2>${o.name} County</h2>
-<dl><dt>County seat</dt><dd>${o.seat}</dd><dt>First laid out</dt><dd>${o.year}</dd></dl><p class="tale">${o.text}</p>
-${inside.length ? `<h3>To be found herein</h3><ul class="list one">${inside.map(btn).join('')}</ul>` : ''}
-<p class="note"><a href="https://en.wikipedia.org/wiki/${o.name}_County,_South_Carolina" target="_blank" rel="noopener">Read more of ${o.name} County</a> in modern speech.</p>`;
-  } else {
-    tale.innerHTML = `${nav}</div><h2>${o.name}</h2><p class="sub">${KINDS[o.kind][1]}${o.county ? ` in <button class="link" type="button" data-go="${o.county.id}">${o.county.name} County</button>` : ', upon the water'}</p><p class="tale">${o.text}</p><button class="act" type="button" data-luck>Let Fortune choose another</button>`;
+<h3>The counties</h3><ul class="list">${counties.map(btn).join('')}</ul>${lists(Object.keys(KINDS))}
+<h3>Of this chart</h3><p class="note">The \u201cY\u201d in \u201cYe\u201d is a printer\u2019s stand-in for the old letter thorn (\u00fe), so \u201cYe\u201d is rightly said \u201cthe\u201d. Bounds are those of the present counties. Several were districts first and counties later, so historians give differing years for their founding. Boundaries come from the U.S. Census Bureau; rivers and lakes from Natural Earth; farm figures from the U.S. Department of Agriculture\u2019s 2022 Census of Agriculture.</p>`,
+  chronicle: () => `<h2>A chronicle of the years</h2><p>Press upon a year, and the map shall carry thee to the place.</p>
+<div class="chron">${chron.map((c, i) => c.length === 1 ? `<h3>${c[0]}</h3>` : `<button type="button" data-era="${i}" aria-pressed="${i === era}" ${c[3] ? '' : 'disabled'}><b>${c[0]}</b><strong>${c[1]}</strong><span>${c[2]}</span></button>`).join('')}</div>`,
+  harvests: () => `<h2>Of harvests</h2><p>What the land hath yielded, then and now. Choose a harvest, and the counties that grew it shall be coloured upon the map.</p>
+<h3>Of elder days</h3><ul class="list">${crops.filter(c => Array.isArray(c.by)).map(btn).join('')}</ul>
+<h3>Of the present age</h3><ul class="list">${crops.filter(c => !Array.isArray(c.by)).map(btn).join('')}</ul>
+<h3>The whole state in 2022</h3><dl><dt>Farms</dt><dd>22,633</dd><dt>Acres farmed</dt><dd>4,553,922</dd><dt>Goods sold</dt><dd>$4.43 billion</dd></dl>
+<h3>The richest farm counties</h3><ol class="rank">${counties.slice().sort((a, b) => b.farm.sales - a.farm.sales).slice(0, 10).map(c => `<li><button type="button" data-go="${c.id}">${c.name}</button><span>${money(c.farm.sales / 1000)}</span></li>`).join('')}</ol>
+${lists(['harvest'])}<p class="note">Figures from the U.S. Department of Agriculture\u2019s 2022 Census of Agriculture.</p>`,
+  oddities: () => `<h2>Oddities and myths</h2><p class="tale">Beasts, haunts, follies and mischances. The oddities are true, so far as can be learned. The myths are but told here as the people tell them, and the wise traveller shall judge.</p>${luck('Show me a marvel')}${lists(['oddity', 'legend'])}`
+};
+const money = k => k >= 1e6 ? `$${(k / 1e6).toFixed(2)} billion` : k >= 1000 ? `$${(k / 1000).toFixed(1)} million` : `$${k},000`;
+const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+function shade() {
+  for (const c of counties) {
+    const r = crop && (Array.isArray(crop.by) ? (crop.by.includes(c.name) ? 1 : 0) : c.farm.r[crop.by]);
+    c.path.classList.remove('g0', 'g1', 'g2', 'g3');
+    if (crop) c.path.classList.add(!r ? 'g0' : r <= 5 ? 'g1' : r <= 10 ? 'g2' : 'g3');
   }
 }
-function choose(o, move = true, push = true) {
+function tellCrop(o) {
+  const old = Array.isArray(o.by), i = crops.indexOf(o), next = crops[(i + 1) % crops.length];
+  const top = old ? [] : counties.filter(c => c.farm.r[o.by] <= 10).sort((a, b) => a.farm.r[o.by] - b.farm.r[o.by]);
+  return `<div class="nav"><button type="button" data-home>&larr; Harvests</button><button type="button" data-go="${next.id}">${next.name} &rarr;</button></div><h2>${o.name}</h2><p class="tale">${o.text}</p>
+${old ? `<p class="swatches"><i class="s1"></i> Where it chiefly grew</p><ul class="list">${counties.filter(c => o.by.includes(c.name)).map(btn).join('')}</ul><p class="note">The bounds are approximate, drawn upon the counties of today.</p>`
+  : `<p class="swatches"><span><i class="s1"></i> First five</span> <span><i class="s2"></i> Next five</span> <span><i class="s3"></i> Lesser</span> <span><i class="s0"></i> None, or not ranked</span></p><h3>Foremost by sales, 2022</h3><ol class="rank">${top.map(c => `<li value="${c.farm.r[o.by]}"><button type="button" data-go="${c.id}">${c.name}</button><span>${c.farm.v[o.by] ? money(c.farm.v[o.by]) : 'sum withheld'}</span></li>`).join('')}</ol><p class="note">Ranked by the 2022 Census of Agriculture, which withholdeth a sum where it would betray a single farm\u2019s affairs.</p>`}
+${o.at.length ? `<h3>Places to seek</h3><ul class="list one">${o.at.map(id => btn(byId(id))).join('')}</ul>` : ''}`;
+}
+function tell(o) {
+  if (o.by) return tellCrop(o);
+  const nav = `<div class="nav"><button type="button" data-home>&larr; ${TABS[view]}</button>`;
+  if (o.seat) {
+    const i = counties.indexOf(o), next = counties[(i + 1) % counties.length], inside = places.filter(p => p.county === o), f = o.farm;
+    const best = crops.filter(c => f.r[c.by] <= 10).sort((a, b) => f.r[a.by] - f.r[b.by]).slice(0, 5);
+    return `${nav}<button type="button" data-go="${next.id}">${next.name} &rarr;</button></div><h2>${o.name} County</h2>
+<dl><dt>County seat</dt><dd>${o.seat}</dd><dt>First laid out</dt><dd>${o.year}</dd></dl><p class="tale">${o.text}</p><p>${o.more}</p>
+<h3>Husbandry</h3><dl><dt>Farms</dt><dd>${f.farms.toLocaleString('en-US')}</dd><dt>Acres farmed</dt><dd>${f.acres.toLocaleString('en-US')}</dd><dt>Goods sold</dt><dd>${money(Math.round(f.sales / 1000))}, ${nth(f.rank)} of 46</dd></dl>
+${best.length ? `<ol class="rank">${best.map(c => `<li value="${f.r[c.by]}"><button type="button" data-go="${c.id}">${c.name}</button><span>${nth(f.r[c.by])} in the state</span></li>`).join('')}</ol>` : ''}
+${inside.length ? `<h3>To be found herein</h3><ul class="list one">${inside.map(btn).join('')}</ul>` : ''}
+<p class="note">Farm figures are from the 2022 Census of Agriculture. <a href="https://en.wikipedia.org/wiki/${o.name}_County,_South_Carolina" target="_blank" rel="noopener">Read more of ${o.name} County</a> in modern speech.</p>`;
+  }
+  return `${nav}</div><h2>${o.name}</h2><p class="sub">${KINDS[o.kind][1]}${o.county ? ` in <button class="link" type="button" data-go="${o.county.id}">${o.county.name} County</button>` : ', upon the water'}</p><p class="tale">${o.text}</p>${luck(view === 'oddities' ? 'Show me another marvel' : 'Let Fortune choose another')}`;
+}
+const frame = o => glide(o.path ? fit(o.box, .2, fitK * 4) : (k => ({ k, x: W / 2 - o.at[0] * k, y: H / 2 - o.at[1] * k }))(Math.max(v.k, fitK * 2.6)));
+function mark(o) {
   if (sel) (sel.path || sel.mark).classList.remove('on');
   sel = o;
-  if (o) { (o.path || o.mark).classList.add('on'); if (o.mark) o.mark.parentNode.append(o.mark); tell(o); } else home();
-  panel.scrollTop = 0;
-  if (push) history.replaceState(null, '', o ? '#' + o.id : location.pathname + location.search);
-  if (move && o) glide(o.path ? fit(o.box, .2, fitK * 4) : (k => ({ k, x: W / 2 - o.at[0] * k, y: H / 2 - o.at[1] * k }))(Math.max(v.k, fitK * 2.6)));
-  else if (move) glide(fit(box));
+  if (o) { (o.path || o.mark).classList.add('on'); if (o.mark) o.mark.parentNode.append(o.mark); }
+}
+const goto = hash => history.replaceState(null, '', hash ? '#' + hash : location.pathname + location.search);
+function open(name, move = true, push = true) {
+  view = name; crop = null; era = -1; mark(null); shade(); tabs();
+  tale.innerHTML = PAGES[name](); panel.scrollTop = 0;
+  if (push) goto(name === 'chart' ? '' : name);
+  if (move) glide(fit(box));
   if (!tick) tick = requestAnimationFrame(paint);
 }
+function choose(o, move = true, push = true) {
+  if (o.by) { view = 'harvests'; crop = o; mark(null); }
+  else { if (view === 'chronicle' || (ONLY[view] && o.kind && !seen(o.kind))) view = 'chart'; crop = null; mark(o); }
+  shade(); tabs(); tale.innerHTML = tell(o); panel.scrollTop = 0;
+  if (push) goto(o.id);
+  if (move) o.by ? glide(fit(box)) : frame(o);
+  if (!tick) tick = requestAnimationFrame(paint);
+}
+function visit(i) {
+  const o = byId(chron[i][3]); era = i;
+  tale.querySelectorAll('[data-era]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.era === i));
+  if (o.by) { mark(null); crop = o; shade(); glide(fit(box)); } else { crop = null; shade(); mark(o); frame(o); }
+  if (!tick) tick = requestAnimationFrame(paint);
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(b.dataset.view); });
 tale.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.era) return visit(+b.dataset.era);
   if (b.dataset.go) choose(byId(b.dataset.go));
-  else if ('home' in b.dataset) choose(null);
-  else if ('luck' in b.dataset) { const all = [...counties, ...places].filter(o => o !== sel); choose(all[Math.floor(Math.random() * all.length)]); }
+  else if ('home' in b.dataset) open(view);
+  else if ('luck' in b.dataset) { const all = (view === 'oddities' ? places.filter(p => seen(p.kind)) : [...counties, ...places]).filter(o => o !== sel); choose(all[Math.floor(Math.random() * all.length)]); }
   else if (b.dataset.kind) { const k = b.dataset.kind, on = !shown.delete(k); if (on) shown.add(k); b.setAttribute('aria-pressed', on); paint(); return; }
   panel.focus({ preventScroll: true });
 });
@@ -227,9 +285,9 @@ const plain = s => s.toLowerCase().replace(/[\u2019']/g, '');
 const alias = { charleston: 'charleston', cowpens: 'cowpens', peach: 'peachoid', iaam: 'international african american museum' };
 function seek() {
   const s = plain(q.value.trim());
-  found = !s ? [] : [...counties, ...places].map(o => { const n = plain(o.name), extra = plain((o.seat || '') + ' ' + (alias[o.id] && !o.seat ? alias[o.id] : '')); const r = n.startsWith(s) ? 0 : n.includes(' ' + s) ? 1 : n.includes(s) ? 2 : extra.includes(s) ? 3 : 9; return [r, o]; }).filter(a => a[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 8).map(a => a[1]);
+  found = !s ? [] : [...counties, ...places, ...crops].map(o => { const n = plain(o.name), extra = plain((o.seat || '') + ' ' + (alias[o.id] && !o.seat ? alias[o.id] : '')); const r = n.startsWith(s) ? 0 : n.includes(' ' + s) ? 1 : n.includes(s) ? 2 : extra.includes(s) ? 3 : 9; return [r, o]; }).filter(a => a[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 8).map(a => a[1]);
   at = 0; hitsEl.hidden = !s; q.setAttribute('aria-expanded', !!s);
-  hitsEl.innerHTML = found.length ? found.map((o, i) => `<li role="option" id="h${i}" data-i="${i}" aria-selected="${!i}">${o.seat ? o.name + ' County' : o.name}<small>${o.seat ? 'seat, ' + o.seat : KINDS[o.kind][1].replace(/^A /, '')}</small></li>`).join('') : '<li>Naught by that name is upon the chart</li>';
+  hitsEl.innerHTML = found.length ? found.map((o, i) => `<li role="option" id="h${i}" data-i="${i}" aria-selected="${!i}">${o.seat ? o.name + ' County' : o.name}<small>${o.seat ? 'seat, ' + o.seat : o.by ? 'harvest' : KINDS[o.kind][1].replace(/^An? /, '').replace(/^place of harvest or labour$/, 'harvest place')}</small></li>`).join('') : '<li>Naught by that name is upon the chart</li>';
   found.length ? q.setAttribute('aria-activedescendant', 'h0') : q.removeAttribute('aria-activedescendant');
 }
 const shut = () => { hitsEl.hidden = true; q.setAttribute('aria-expanded', false); q.removeAttribute('aria-activedescendant'); };
@@ -247,14 +305,15 @@ $('#search').addEventListener('submit', e => { e.preventDefault(); take(found[at
 
 /* ---------- begin ---------- */
 const fromHash = () => byId(decodeURIComponent(location.hash.slice(1)));
+function begin(move) { const h = location.hash.slice(1), o = fromHash(); o ? choose(o, true, false) : open(TABS[h] ? h : 'chart', move, false); }
 let ready = false;
 new ResizeObserver(() => {
   const mid = [(W / 2 - v.x) / v.k, (H / 2 - v.y) / v.k], z = v.k / fitK;
   W = svg.clientWidth || 1; H = svg.clientHeight || 1; fitK = fit(box).k;
-  if (!ready) { ready = true; measure(); v = fit(box); choose(fromHash() || null, !!fromHash(), false); }
+  if (!ready) { ready = true; measure(); v = fit(box); begin(false); }
   else { const k = z * fitK; v = tidy({ k, x: W / 2 - mid[0] * k, y: H / 2 - mid[1] * k }); }
   paint();
 }).observe(wrap);
-window.addEventListener('hashchange', () => choose(fromHash() || null));
+window.addEventListener('hashchange', () => begin(true));
 document.fonts.ready.then(() => { measure(); paint(); });
 })();
