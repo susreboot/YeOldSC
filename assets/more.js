@@ -51,7 +51,7 @@ window.YE_MORE = {
 
 // Added places: same form as YE_PLACES in lore.js
 window.YE_PLACES.push(
-  ['tea', 'The Tea Garden', 'harvest', -80.185, 32.631, 2, 'Upon Wadmalaw Island, a potato farm was planted in the 1960s with tea bushes rescued from an abandoned garden at Summerville. It is amongst the very few places in the nation where tea is grown for sale.'],
+  ['tea', 'The Tea Garden', 'harvest', -80.1856, 32.6197, 2, 'Upon Wadmalaw Island, a potato farm was planted in the 1960s with tea bushes rescued from an abandoned garden at Summerville. It is amongst the very few places in the nation where tea is grown for sale.'],
   ['winyah', 'Rice Fields of Winyah', 'harvest', -79.22, 33.42, 2, 'Along these tidal rivers enslaved people cut down cypress swamp and raised miles of bank and floodgate by hand. In 1840 the state grew about three-fourths of the nation\u2019s rice, and Georgetown was the heart of it. The old banks may yet be seen from the water.'],
   ['graniteville', 'Graniteville Mill', 'harvest', -81.808, 33.564, 2, 'William Gregg\u2019s great cotton mill of the 1840s, chartered in 1845, which taught the South to spin its own cotton. By 1900 only Massachusetts made more cotton cloth than this state.'],
   ['coker', 'The Coker Farms', 'harvest', -80.073, 34.374, 3, 'At Hartsville, David Coker bred cotton and grain by careful selection, and his seed was sown across the South.'],
@@ -64,7 +64,7 @@ window.YE_PLACES.push(
   ['granite', 'Blue Granite Quarries', 'harvest', -81.13, 34.3, 3, 'Whence came the Winnsboro blue granite, the official stone of the state.'],
   ['melonfeast', 'Watermelon Feast', 'harvest', -81.1118, 32.8679, 3, 'The Hampton County Watermelon Festival, held each June since 1939, with a parade of great length and seeds spat for distance.'],
   ['grits', 'The Grits Feast', 'harvest', -80.5762, 33.186, 3, 'At the World Grits Festival in St. George each spring, brave persons leap into a trough of grits and roll about, and he who cometh out bearing the most is victor.'],
-  ['chitlin', 'The Chitlin Strut', 'harvest', -81.3037, 33.5668, 3, 'Upon the Saturday after Thanksgiving the small town of Salley fryeth a prodigious weight of hog\u2019s entrails, and multitudes come to eat of them.'],
+  ['chitlin', 'The Chitlin Strut', 'harvest', -81.3037, 33.5668, 3, 'From 1966 the small town of Salley fried a prodigious weight of hog\u2019s entrails upon the Saturday after Thanksgiving, and multitudes came to eat of them. The feast of 2025 was put off, that it might be set in better order.'],
   ['peanut', 'The Peanut Party', 'harvest', -81.242, 33.764, 3, 'At Pelion each August peanuts are boiled by the ton. The boiled peanut is the official snack of the state.'],
 
   ['combahee', 'Combahee Ferry', 'heritage', -80.683, 32.655, 2, 'June 2nd, 1863. Harriet Tubman, scout and spy, guided three gunboats up this river past the hidden mines. More than seven hundred people ran from the rice fields to the boats, and to freedom.'],
@@ -94,13 +94,28 @@ window.YE_PLACES.push(
   ['plateye', 'The Plat-Eye', 'legend', -79.36, 33.52, 2, 'A restless spirit of the Lowcountry, oft with one eye as great as a plate. It taketh the form of dog, calf or mist. Some say it was set to guard buried treasure, and that strong-smelling herbs will drive it off.'],
   ['thirdeye', 'The Third Eye Man', 'legend', -81.0275, 33.9988, 2, 'In November of 1949 a student told of a man in silver who lifted a manhole cover by the Longstreet Theatre and went down beneath the University. Others afterward swore he had a third eye. The tunnels were searched, and nothing was found.'],
   ['goshen', 'The Hound of Goshen', 'legend', -81.5, 34.55, 2, 'Along the Old Buncombe Road runneth a huge white dog with burning eyes. His master, a peddler, was hanged for a crime he did not do, about 1850. He chaseth travellers for five miles, and hath never been known to catch one.'],
-  ['julia', 'The Tomb of Julia Legare', 'legend', -80.305, 32.586, 2, 'It is told that Julia, dying of a fever about 1852, was laid too soon in her tomb at Edisto, and found years after by the door. Ever since, no door would stay shut. Those who have searched the records doubt the tale, but the door lieth broken all the same.'],
+  ['julia', 'The Tomb of Julia Legare', 'legend', -80.2969, 32.5789, 2, 'It is told that Julia, dying of a fever about 1852, was laid too soon in her tomb at Edisto, and found years after by the door. Ever since, no door would stay shut. Those who have searched the records doubt the tale, but the door lieth broken all the same.'],
   ['messie', 'The Beast of Lake Murray', 'legend', -81.4, 34.06, 2, 'Called Messie. Tales of a great serpent began, they say, in 1933, but three years after the lake was filled. Some hold it to be a sturgeon, or a gar, or an alligator, or strong drink.'],
   ['poinsett', 'Poinsett Bridge', 'legend', -82.3835, 35.1289, 2, 'A pointed arch of stone, built in 1820 and thought the eldest bridge in the state. By night there are said to be floating lights, screams, and a man who hath mislaid his head.'],
   ['theodosia', 'Theodosia\u2019s Last Voyage', 'legend', -78.8, 33.33, 1, 'Theodosia Burr Alston, daughter of Aaron Burr and wife of the governor, sailed from Georgetown at the end of December, 1812, and was never seen again. A storm most likely took the ship. Legend preferreth pirates, and saith she walketh the strand yet.'],
   ['lavinia', 'Lavinia Fisher', 'legend', -79.937, 32.7782, 3, 'Legend maketh her a poisoner of travellers at the Six Mile House, who leapt from the gallows in her wedding gown. The records say but this: that she and her husband were hanged for highway robbery in February of 1820.']
 );
+window.YE_PLACES.push(
+  ['statehouse', 'The State House', 'wonder', -81.0331, 34.0004, 1, 'Begun in the 1850s, shelled in 1865, and not finished until 1907. Bronze stars mark where the cannon shot struck its granite, and a copper dome crowneth all.'],
+  ['rainbow', 'Rainbow Row', 'wonder', -79.9272, 32.7756, 3, 'Thirteen merchants\u2019 houses of the 1700s upon East Bay Street. In the 1930s Dorothy Legge painted hers a rosy pink, and her neighbours followed in every colour of the sweet-shop.'],
+  ['ravenel', 'The Ravenel Bridge', 'wonder', -79.915, 32.8028, 2, 'A great harp of cables over the Cooper River, opened in 2005. Tens of thousands run across it each spring, for no better reason than to reach the other side.'],
+  ['morris', 'Morris Island Light', 'wonder', -79.8836, 32.6953, 3, 'Built in 1876 upon dry land, with a village about it. The sea hath since eaten the island, and the tower standeth alone in the waves.'],
+  ['raceway', 'Darlington Raceway', 'wonder', -79.906, 34.2956, 1, 'Harold Brasington made his course narrower at one end, so they say, to spare a neighbour\u2019s minnow pond. Since 1950 its walls have scraped the paint from many a proud racing-car.'],
+  ['falls', 'The Falls of the Reedy', 'wonder', -82.4013, 34.8446, 2, 'The Cherokee knew them long before Greenville was. The Liberty Bridge, hung by cables upon one side only, hath curved above them since 2004.'],
+  ['skywheel', 'The SkyWheel', 'wonder', -78.8795, 33.692, 1, 'A wheel near two hundred feet high upon the boardwalk of Myrtle Beach, which since 2011 hath lifted bathers up among the gulls.'],
+  ['swans', 'The Swan Gardens', 'wonder', -80.361, 33.927, 2, 'Swan Lake Iris Gardens at Sumter, begun by accident in the 1920s when discarded iris bulbs burst into bloom. It is said that all eight kinds of swan dwell here.'],
+  ['townclock', 'The Winnsboro Clock', 'wonder', -81.0865, 34.3807, 1, 'It hath told the hours above the narrow old market house since the 1830s, and the town boasteth it hath run the longest of any in the nation.'],
+  ['opera', 'Newberry Opera House', 'wonder', -81.619, 34.2752, 1, 'Raised in 1881, saved from ruin in the 1990s, and full of music still.']
+);
+const landsEnd = window.YE_PLACES.find(p => p[0] === 'landsend'); landsEnd[3] = -80.6433; landsEnd[4] = 32.3056;
 window.YE_PLACES.find(p => p[0] === 'peach')[2] = 'oddity';
+// Illustrated places seen from afar (1), and places that give way to them (2)
+for (const [id, rank] of [['tablerock', 1], ['issaqueena', 1], ['peach', 1], ['sotb', 1], ['angeloak', 1], ['hunting', 1], ['melonfeast', 1], ['ufo', 1], ['sassafras', 2], ['boohag', 2], ['florence', 2], ['camden', 2]]) window.YE_PLACES.find(p => p[0] === id)[5] = rank;
 
 // CHRONICLE: [era] or [year, title, tale, id of the place or "<name>-county" to show]
 window.YE_CHRONICLE = [

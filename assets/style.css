@@ -122,3 +122,13 @@ a{color:var(--madder)}
 .chron b{display:block;font:400 19px/1.2 FellSC,serif;color:var(--madder)}
 .chron strong{display:block;font:400 24px/1.15 Pirata,serif}
 .chron span{display:block;margin-top:3px}
+.art{stroke:#2b1c12;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.art .hit{stroke:none}
+.halo{fill:none;stroke:none}
+.m.on .halo{fill:#e9b93f;stroke:#33241a}
+.m:hover .art{filter:brightness(1.08)}
+.plate{display:block;width:100%;max-height:230px;margin:10px 0 4px}
+.links{margin:0;padding:0;list-style:none}
+.links li{padding:5px 0}
+.links small,.era small{font-size:15px;font-style:italic;color:var(--soft)}
+.era p{margin:0!important;padding:0 0 10px 3px;font-size:17px}
